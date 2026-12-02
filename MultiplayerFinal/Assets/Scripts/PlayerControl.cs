@@ -17,8 +17,8 @@ public class PlayerControl : NetworkBehaviour
     [SerializeField] AudioListener sound;
     private bool cursorLocked=false;
 
-    private Vector2 _moveDir;
-    private float _rotateDir;
+    private Vector2 _moveValue;
+    private Vector2 _rotateDir;
     void Awake()
     {
         rb.maxAngularVelocity=0;
@@ -39,18 +39,20 @@ public class PlayerControl : NetworkBehaviour
     {
         if (!IsOwner){return;}
         toggleMenu.action.performed+=context => {toggleMouse();};
-        _moveDir=move.action.ReadValue<Vector2>();
-        _rotateDir=rotate.action.ReadValue<Vector2>().x;
+        _moveValue=move.action.ReadValue<Vector2>();
+        _rotateDir=rotate.action.ReadValue<Vector2>();
     }
     void FixedUpdate()
     {
         if (!IsOwner){return;}
         if (cursorLocked)
         {
-            rb.transform.Rotate(Vector3.up*_rotateDir*rotateSpeed*Time.deltaTime);
+            rb.transform.Rotate(Vector3.up*_rotateDir.x*rotateSpeed*Time.deltaTime);
+            cam.transform.Rotate(Vector3.right*-_rotateDir.y*rotateSpeed*Time.deltaTime);
         }
-        rb.AddRelativeForce(new Vector3(_moveDir.x*speed,rb.linearVelocity.y,_moveDir.y*speed),ForceMode.VelocityChange);
-        //rb.linearVelocity=new Vector3(_moveDir.x*speed,rb.linearVelocity.y,_moveDir.y*speed);
+        Vector3 dir = (transform.forward*_moveValue.y+transform.right*_moveValue.x)*speed;
+        dir.y=rb.linearVelocity.y;
+        rb.linearVelocity=dir;
     }
     void toggleMouse()
     {
