@@ -3,14 +3,19 @@ using TMPro;
 using Unity.Services.Core;
 using Unity.Services.Authentication;
 using System.Threading.Tasks;
-using Unity.VisualScripting;
+using UnityEngine.SceneManagement;
+using Unity.Netcode;
+using Unity.Services.Multiplayer;
 
 public class MenuManager : MonoBehaviour
 {
+    [Header("Extra")]
+    [SerializeField] NetworkManager manager;
     [Header("Menu toggle options")]
     [SerializeField] GameObject loginMenu;
     [SerializeField] GameObject mainMenu;
     [SerializeField] GameObject settings;
+    [SerializeField] GameObject waitScreen;
     
     [Header("Login Components")]
     [SerializeField] TMP_InputField username;
@@ -21,17 +26,25 @@ public class MenuManager : MonoBehaviour
     [SerializeField] TMP_InputField oldPassword;
     [SerializeField] TMP_InputField newPassword;
     [SerializeField] TMP_Text updateErrorText;
-
-
+    [Header("Start ")]
+    [SerializeField] TMP_InputField joinCode;
+    [SerializeField] TMP_Text sessionId;
+    private ISession activeSession;
     async void Start()
     {
+        SceneManager.activeSceneChanged+=OnSceneChanged;
         await UnityServices.InitializeAsync();
         await SignCashedUserAsync();
-        if (AuthenticationService.Instance.IsSignedIn)
-        {
-            ChangeMenu(mainMenu);
-        } else
-        {
+        if (AuthenticationService.Instance.IsSignedIn){
+            if (MultiplayerService.Instance.Sessions.Count > 0)
+            {
+                LeaveSession();
+            }
+            else
+            {
+                ChangeMenu(mainMenu);
+            }
+        } else{
             ChangeMenu(loginMenu);
         }
     }
@@ -40,6 +53,7 @@ public class MenuManager : MonoBehaviour
         loginMenu.SetActive(false);
         mainMenu.SetActive(false);
         settings.SetActive(false);
+        waitScreen.SetActive(false);
         open.SetActive(true);
     }
 
@@ -147,5 +161,71 @@ public class MenuManager : MonoBehaviour
     public void Quit()
     {
         Application.Quit();
+    }
+
+    public async void StartGame()
+    {
+        SessionOptions option = new SessionOptions
+        {
+            MaxPlayers = 2
+        };
+        try
+        {
+            var session = await MultiplayerService.Instance.CreateOrJoinSessionAsync(joinCode.text,option);
+            Debug.Log("joined/create:{session.Code}");
+            sessionId.text=session.Id+": waiting on player2";
+            ChangeMenu(waitScreen);
+            activeSession=session;
+            CheckToStart();
+            activeSession.PlayerJoined+=CheckToStart;
+        } catch (SessionException ex)
+        {
+            Debug.Log("error");
+            Debug.Log(ex.Message);
+        }
+        
+    }
+    public async void LeaveSession()
+    {
+       
+        try
+        {
+            if (activeSession.IsHost)
+            {
+                await activeSession.AsHost().DeleteAsync();
+            }
+            else
+            {
+                await activeSession.LeaveAsync();
+            }
+            Debug.Log("Session Left");
+            ChangeMenu(mainMenu);
+        } catch(SessionException e)
+        {
+            Debug.Log(e.Message);
+        }
+    }
+    private void CheckToStart(string playerId="")
+    {
+        if (activeSession.PlayerCount == activeSession.MaxPlayers)
+        {
+            Debug.Log("Starting Game");
+            SceneManager.LoadScene(1);
+        }
+    }
+    private void OnSceneChanged(Scene current, Scene next)
+    {
+        if (next.buildIndex == 1)
+        {
+            if (activeSession.IsHost)
+            {
+                Debug.Log("Starting Host");
+                manager.StartHost();
+            } else
+            {
+                Debug.Log("Starting Client");
+                manager.StartClient();
+            }
+        }
     }
 }
