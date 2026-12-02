@@ -100,7 +100,7 @@ public class MenuManager : MonoBehaviour
             errorText.text = ex.Message;
         }
     }
-    public async void SignIn()//temp login:AFK Pa$$word1
+    public async void SignIn()//temp login:AFK/test Pa$$word1
     {
         await SignInWithUsernamePasswordAsync(username.text,password.text);
         if (AuthenticationService.Instance.IsSignedIn)

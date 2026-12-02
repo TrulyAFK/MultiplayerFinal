@@ -41,18 +41,20 @@ public class PlayerControl : NetworkBehaviour
         toggleMenu.action.performed+=context => {toggleMouse();};
         _moveValue=move.action.ReadValue<Vector2>();
         _rotateDir=rotate.action.ReadValue<Vector2>();
+        MoveRpc();
     }
-    void FixedUpdate()
+
+    [Rpc(SendTo.Server)]
+    void MoveRpc()
     {
-        if (!IsOwner){return;}
         if (cursorLocked)
         {
-            rb.transform.Rotate(Vector3.up*_rotateDir.x*rotateSpeed*Time.deltaTime);
-            cam.transform.Rotate(Vector3.right*-_rotateDir.y*rotateSpeed*Time.deltaTime);
+            rb.transform.Rotate(Vector3.up * _rotateDir.x * rotateSpeed * Time.deltaTime);
+            cam.transform.Rotate(Vector3.right * -_rotateDir.y * rotateSpeed * Time.deltaTime);
         }
-        Vector3 dir = (transform.forward*_moveValue.y+transform.right*_moveValue.x)*speed;
-        dir.y=rb.linearVelocity.y;
-        rb.linearVelocity=dir;
+        Vector3 dir = (transform.forward * _moveValue.y + transform.right * _moveValue.x) * speed;
+        dir.y = rb.linearVelocity.y;
+        rb.linearVelocity = dir;
     }
     void toggleMouse()
     {
