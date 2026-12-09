@@ -44,7 +44,6 @@ public class PlayerControl : NetworkBehaviour
         MoveRpc();
     }
 
-    [Rpc(SendTo.Server)]
     void MoveRpc()
     {
         if (cursorLocked)
