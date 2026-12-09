@@ -19,11 +19,17 @@ public class PlayerControl : NetworkBehaviour
 
     private Vector2 _moveValue;
     private Vector2 _rotateDir;
+    private ulong PlayerId;
     void Awake()
     {
+        NetworkManager.OnClientConnectedCallback += GetID;
         rb.maxAngularVelocity=0;
         sound.enabled=false;
         cam.enabled=false;
+    }
+    private void GetID(ulong id)
+    {
+        PlayerId = id;
     }
     public override void OnNetworkSpawn()
     {
@@ -65,6 +71,14 @@ public class PlayerControl : NetworkBehaviour
         else
         {
             Cursor.lockState=CursorLockMode.None;
+        }
+    }
+    void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.tag == "Player")
+        {
+
+            GameManager.instance.OnWin(PlayerId);
         }
     }
 }

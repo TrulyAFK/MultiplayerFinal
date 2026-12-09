@@ -187,23 +187,26 @@ public class MenuManager : MonoBehaviour
     }
     public async void LeaveSession()
     {
-       
-        try
+        foreach (var s in MultiplayerService.Instance.Sessions.Values)
         {
-            if (activeSession.IsHost)
+            try
             {
-                await activeSession.AsHost().DeleteAsync();
+                if (s.IsHost)
+                {
+                    await s.AsHost().DeleteAsync();
+                }
+                else
+                {
+                    await s.LeaveAsync();
+                }
             }
-            else
+            catch (System.Exception e)
             {
-                await activeSession.LeaveAsync();
+                Debug.Log($"Failed to delete session: {e.Message}");
             }
-            Debug.Log("Session Left");
-            ChangeMenu(mainMenu);
-        } catch(SessionException e)
-        {
-            Debug.Log(e.Message);
         }
+        Debug.Log("Session Left");
+        ChangeMenu(mainMenu);
     }
     private void CheckToStart(string playerId="")
     {
