@@ -12,7 +12,7 @@ public class Interactable : NetworkBehaviour
     {
         m=GetComponent<Renderer>().material;
     }
-    [Rpc(SendTo.ClientsAndHost)]
+    [Rpc(SendTo.Everyone)]
     private void InteractRPC()
     {
         if(!IsServer){return;}

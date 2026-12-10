@@ -1,30 +1,29 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
+
 public class moveable : NetworkBehaviour
 {
-    [SerializeField] Transform end;
+    [SerializeField] List<Transform> points;
+    private int pointIndex=0;
     [SerializeField] Rigidbody r;
-    private Transform start;
-    
     void Awake()
     {
-        start=r.transform;
+        Transform start = new GameObject("start").transform;
+        start.position = transform.position;
+        points.Add(start);
     }
     [Rpc(SendTo.Server)]
     private void moveRpc()
     {
         Debug.Log("Moving door");
-        if (r.transform.position == start.position)
+        r.MovePosition(points[pointIndex].position);
+        pointIndex++;
+        if (pointIndex >= points.Count)
         {
-            Transform endPoint = r.transform;
-            r.MovePosition(end.position);
-            end=endPoint;
-        } else
-        {
-            r.MovePosition(start.position);
+            pointIndex=0;
         }
-        
     }
     public void act()
     {

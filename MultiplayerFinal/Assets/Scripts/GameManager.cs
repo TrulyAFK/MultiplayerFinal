@@ -11,6 +11,7 @@ public class GameManager : NetworkBehaviour
     [SerializeField] Transform[] spawnPoints;
     private int spawnIndex=0;
     public static GameManager  instance;
+    public bool hasWon=false;
     void Awake()
     {
         instance=this;
@@ -28,6 +29,7 @@ public class GameManager : NetworkBehaviour
     
     public async void OnWin(ulong p)
     {
+        hasWon=true;
         Debug.Log("Win Condition Reached");
         PlayerControl control = NetworkManager.LocalClient.PlayerObject.GetComponent<PlayerControl>();
         control.UI.fontSize = 50;

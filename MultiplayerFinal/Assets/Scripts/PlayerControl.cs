@@ -61,13 +61,8 @@ public class PlayerControl : NetworkBehaviour
         _moveValue=move.action.ReadValue<Vector2>();
         _rotateDir=rotate.action.ReadValue<Vector2>();
         Move();
-    }
-    void FixedUpdate()
-    {
-        if(!IsOwner){return;}
         DetectInteractable();
     }
-
     void Move()
     {
         if (cursorLocked)
@@ -119,16 +114,20 @@ public class PlayerControl : NetworkBehaviour
     }
     void DetectInteractable()
     {
-        RaycastHit hit;
-        Ray ray = new Ray(cam.transform.position,cam.transform.TransformDirection(Vector3.forward));
-        Debug.DrawRay(cam.transform.position,cam.transform.TransformDirection(Vector3.forward));
-        if (Physics.Raycast(ray,out hit,5,layerMask)){
-            canInteract=hit.collider.gameObject;
-            UI.text="Press E";
-        }else
+        if (!GameManager.instance.hasWon)
         {
-            canInteract=null;
-            UI.text="";
+            RaycastHit hit;
+            Ray ray = new Ray(cam.transform.position,cam.transform.TransformDirection(Vector3.forward));
+            Debug.DrawRay(cam.transform.position,cam.transform.TransformDirection(Vector3.forward));
+            if (Physics.Raycast(ray,out hit,5,layerMask)){
+                canInteract=hit.collider.gameObject;
+                UI.text="Press E";
+            }else
+            {
+                canInteract=null;
+                UI.text="";
+            }
         }
+        
     }
 }
