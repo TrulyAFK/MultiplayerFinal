@@ -26,8 +26,14 @@ public class GameManager : NetworkBehaviour
         Debug.Log("Spawned player");
     }
     
-    public void OnWin(ulong p)
+    public async void OnWin(ulong p)
     {
+        Debug.Log("Win Condition Reached");
+        PlayerControl control = NetworkManager.LocalClient.PlayerObject.GetComponent<PlayerControl>();
+        control.UI.fontSize = 50;
+        control.UI.color=Color.green;
+        control.UI.text="You Win";
+        await Awaitable.WaitForSecondsAsync(3);
         LeaveGame(p);
     }
     public async void LeaveGame(ulong _p)
